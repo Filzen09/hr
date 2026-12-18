@@ -26,7 +26,6 @@ html.js .reveal.visible{opacity:1;transform:none;filter:none;will-change:auto}
 .reveal-group>*:nth-child(4){--delay:300ms}
 .reveal-group>*:nth-child(5){--delay:400ms}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}html.js .reveal{opacity:1;transform:none;filter:none}}
-/* ========================= */
 
 nav{position:fixed;z-index:110;top:14px;left:50%;transform:translateX(-50%);width:min(1180px,calc(100% - 24px));padding:10px 12px 10px 22px;border:1px solid var(--line);border-radius:100px;background:rgba(13,15,20,.82);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:space-between;gap:20px}.logo{font-size:1.03rem;font-weight:800;white-space:nowrap}.logo small{font:500 .56rem 'IBM Plex Mono';letter-spacing:.12em;color:var(--mut);margin-left:8px}.navlinks{display:flex;gap:24px;color:#c9ced8;font-size:.88rem}.navlinks a{transition:color .25s}.navlinks a:hover{color:var(--gold)}.burger{display:none;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:#ffffff08}.burger span{display:block;width:17px;height:2px;background:white;margin:5px auto;transition:.3s}.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 24px;border-radius:100px;border:1px solid transparent;font-weight:800;min-height:48px;transition:transform .35s var(--ease),box-shadow .35s,background .3s}.btn.primary{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1a1103;box-shadow:0 12px 35px -12px #f59e0b99}.btn.secondary{border-color:#ffffff30;background:#ffffff08}.btn:hover{transform:translateY(-3px)}.btn.small{padding:10px 18px;min-height:40px;font-size:.88rem}
 #hero{min-height:100svh;display:flex;align-items:center;padding:140px 0 70px;overflow:hidden}#hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.hero-content{position:relative;z-index:1}.hero-content>*{max-width:760px}.live{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:#ffffff08;padding:7px 14px;border-radius:50px}.live i{width:8px;height:8px;background:#43ffa6;border-radius:50%;box-shadow:0 0 12px #43ffa6}.hero-sub{font-size:clamp(1rem,2vw,1.15rem);color:var(--mut);max-width:620px;margin-bottom:30px}.actions{display:flex;gap:14px;flex-wrap:wrap}.stats{display:flex;gap:42px;flex-wrap:wrap;margin-top:46px}.stats div{border-left:1px solid var(--line);padding-left:16px}.stats b{display:block;font:700 1.25rem Unbounded}.stats span{color:var(--mut);font-size:.84rem}
@@ -41,7 +40,7 @@ nav{position:fixed;z-index:110;top:14px;left:50%;transform:translateX(-50%);widt
 .deck{padding:24px;display:flex;flex-direction:column;gap:18px;min-width:0}
 .deck-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
 
-/* ===== ЗОЛОТОЙ ПЕРЕКЛЮЧАТЕЛЬ (исправленный) ===== */
+/* ===== ЗОЛОТОЙ ПЕРЕКЛЮЧАТЕЛЬ ===== */
 .ab{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:100px;background:linear-gradient(145deg,#05060a,#12141c);border:1px solid rgba(245,158,11,.28);min-width:min(100%,360px);max-width:100%;box-shadow:inset 0 2px 10px rgba(0,0,0,.7),0 10px 28px -18px #000;overflow:hidden}
 .ab i{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:100px;background:linear-gradient(110deg,#f59e0b 0%,#fbbf24 52%,#fde68a 100%);box-shadow:0 0 24px -6px rgba(245,158,11,.75),0 5px 18px -8px rgba(245,158,11,.55),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .65s cubic-bezier(.2,.85,.2,1),box-shadow .45s,filter .45s;will-change:transform}
 .ab.raw i{transform:translateX(0);filter:saturate(.92)}
@@ -50,7 +49,6 @@ nav{position:fixed;z-index:110;top:14px;left:50%;transform:translateX(-50%);widt
 .ab button:active{transform:scale(.96)}
 .ab button.act{color:#1a1103;text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .ab button:focus-visible{outline:2px solid #fcd34d;outline-offset:-3px;border-radius:100px}
-/* ============================================== */
 
 .scopeBox{position:relative;border-radius:17px;background:radial-gradient(120% 140% at 50% 0,#f59e0b20,#090b10 75%);border:1px solid var(--line);overflow:hidden;min-width:0}
 #scope{display:block;width:100%;height:190px}
@@ -112,10 +110,23 @@ footer{padding:52px 0 65px;border-top:1px solid var(--line);color:var(--mut)}.fo
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-box"><div style="font-size:2.4rem;color:var(--gold)">✓</div><h3>Заявка принята</h3><p class="hint">Администратор свяжется с вами для подтверждения времени.</p><div class="summary" id="summary"></div><button class="btn secondary" id="copy" style="width:100%;margin-bottom:9px">Скопировать заявку</button><button class="btn primary" id="close" style="width:100%">Отлично</button></div></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-/* Reveal observer */
-const revealIO=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealIO.unobserve(entry.target)}}),{threshold:.08,rootMargin:'0px 0px -6% 0px'});
-function observeReveals(root=document){if(root.matches?.('.reveal')&&!root.classList.contains('visible'))revealIO.observe(root);root.querySelectorAll?.('.reveal:not(.visible)').forEach(el=>revealIO.observe(el))}
-observeReveals();new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)observeReveals(n)}))).observe(document.body,{childList:true,subtree:true});
+/* Reveal observer — надёжно, в т.ч. для динамических узлов */
+const revealIO=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      revealIO.unobserve(entry.target);
+    }
+  });
+},{threshold:.08,rootMargin:'0px 0px -6% 0px'});
+function observeReveals(root=document){
+  if(root.nodeType!==1)return;
+  if(root.matches('.reveal')&&!root.classList.contains('visible'))revealIO.observe(root);
+  root.querySelectorAll('.reveal:not(.visible)').forEach(el=>revealIO.observe(el));
+}
+observeReveals();
+new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)observeReveals(n)}))).observe(document.body,{childList:true,subtree:true});
+/* страховка: если что-то упало — показать всё */
 window.addEventListener('error',()=>{try{$$('.reveal').forEach(e=>e.classList.add('visible'))}catch(_){}});
 
 addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;$('#progress').style.transform=`scaleX(${max>0?scrollY/max:0})`},{passive:true});
@@ -126,7 +137,7 @@ $('#serviceCards').innerHTML=keys.map((k,i)=>{const s=services[k];return `<artic
 $('#serviceChoices').innerHTML=keys.map(k=>`<button type="button" data-service="${k}">${services[k].name}</button>`).join('');$('#bookingService').innerHTML=keys.map(k=>`<option value="${k}">${services[k].name}</option>`).join('');
 function renderCalc(){const s=services[selected];units=Math.max(s.min,Math.min(s.max,units));$('#units').min=s.min;$('#units').max=s.max;$('#units').value=units;$('#unitLabel').textContent=s.label;$('#unitValue').textContent=units+' '+s.unit;$('#included').textContent=s.included;total=s.price*units;$('#total').textContent=money(total);$('#estimate').textContent=money(total);$('#breakdown').innerHTML=`<div><span>${s.name}</span><b>${units} × ${money(s.price)}</b></div><div><span>Количество</span><b>${units} ${s.unit}</b></div><div><span>Итого</span><b>${money(total)}</b></div>`;$$('[data-service]').forEach(b=>b.classList.toggle('active',b.dataset.service===selected));$('#bookingService').value=selected}
 $$('[data-service]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.service;units=services[selected].value;renderCalc()}));$$('[data-pick]').forEach(a=>a.addEventListener('click',()=>{selected=a.dataset.pick;units=services[selected].value;renderCalc()}));$('#units').addEventListener('input',e=>{units=+e.target.value;renderCalc()});$('#bookingService').addEventListener('change',e=>{selected=e.target.value;units=services[selected].value;renderCalc()});renderCalc();
-const gearData=[['Запись','Вокальный микрофон на стойке','Студийный микрофон для записи вокала и инструментов. Для чистого и детального исходника.'],['Запись','Акустическая обработка','Панели и басовые ловушки помогают контролировать отражения комнаты.'],['Звук','Студийные мониторы','Ближнее поле для точного сведения и контроля баланса.'],['Звук','Микшерный пульт','Многоканальный пульт с мониторингом и настройкой сигнала.'],['Свет','Сценический свет','LED-прожекторы, заливка и динамические световые эффекты.'],['Пульт','Рабочее место звукорежиссёра','Компьютерное рабочее место для записи, правок и сведения.']];$('#gear').innerHTML=gearData.map((g,i)=>`<div class="gear-item reveal"><span class="category mono">${g[0]}</span><h3>${g[1]}</h3><span class="mono">+</span><p>${g[2]}</p></div>`).join('');$$('.gear-item').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('open')));
+const gearData=[['Запись','Вокальный микрофон на стойке','Студийный микрофон для записи вокала и инструментов. Для чистого и детального исходника.'],['Запись','Акустическая обработка','Панели и басовые ловушки помогают контролировать отражения комнаты.'],['Звук','Студийные мониторы','Ближнее поле для точного сведения и контроля баланса.'],['Звук','Микшерный пульт','Многоканальный пульт с мониторингом и настройкой сигнала.'],['Свет','Сценический свет','LED-прожекторы, заливка и динамические световые эффекты.'],['Пульт','Рабочее место звукорежиссёра','Компьютерное рабочее место для записи, правок и сведения.']];$('#gear').innerHTML=gearData.map((g,i)=>`<div class="gear-item reveal" style="--delay:${(i%5)*100}ms"><span class="category mono">${g[0]}</span><h3>${g[1]}</h3><span class="mono">+</span><p>${g[2]}</p></div>`).join('');$$('.gear-item').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('open')));
 /* ===== AUDIO ENGINE ===== */
 const AE=(()=>{
 let ctx,bus,rawG,mixG,hissG,master,an,nb,tmr,step=0,nt=0,P=null,mode='mix',playing=false,td;
