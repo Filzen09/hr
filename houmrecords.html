@@ -111,13 +111,19 @@ footer{padding:52px 0 65px;border-top:1px solid var(--line);color:var(--mut)}.fo
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 
-/* Reveal observer — надёжно на всех устройствах */
+/* Reveal: гарантированно показать всё, что уже видно */
+function showVisibleReveals(){
+  const vh=window.innerHeight||document.documentElement.clientHeight;
+  $$('.reveal:not(.visible)').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.top<vh && r.bottom>0){el.classList.add('visible');}
+  });
+}
+
+/* Observer — для того, что ниже экрана */
 const revealIO=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
-    if(entry.isIntersecting){
-      entry.target.classList.add('visible');
-      revealIO.unobserve(entry.target);
-    }
+    if(entry.isIntersecting){entry.target.classList.add('visible');revealIO.unobserve(entry.target);}
   });
 },{threshold:0.01,rootMargin:'0px 0px 0px 0px'});
 
@@ -127,24 +133,27 @@ function observeReveals(root=document){
   root.querySelectorAll('.reveal:not(.visible)').forEach(el=>revealIO.observe(el));
 }
 
-/* Страховка: показать всё, что уже в зоне видимости */
-function showVisibleReveals(){
-  const vh=window.innerHeight||document.documentElement.clientHeight;
-  $$('.reveal:not(.visible)').forEach(el=>{
-    const r=el.getBoundingClientRect();
-    if(r.top<vh && r.bottom>0){el.classList.add('visible');revealIO.unobserve(el);}
-  });
+/* Страховка: через 2 секунды показать всё скрытое */
+function forceShowAll(){
+  $$('.reveal').forEach(el=>el.classList.add('visible'));
 }
 
-observeReveals();
-showVisibleReveals();
-window.addEventListener('load',showVisibleReveals);
-document.addEventListener('scroll',showVisibleReveals,{passive:true});
-window.addEventListener('resize',showVisibleReveals);
-
-new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1){observeReveals(n);showVisibleReveals();}}))).observe(document.body,{childList:true,subtree:true});
-
-window.addEventListener('error',()=>{try{$$('.reveal').forEach(e=>e.classList.add('visible'))}catch(_){}});
+/* Запуск */
+window.addEventListener('load',()=>{
+  observeReveals();
+  showVisibleReveals();
+  setTimeout(forceShowAll,2000);
+});
+document.addEventListener('DOMContentLoaded',()=>{
+  observeReveals();
+  showVisibleReveals();
+});
+addEventListener('scroll',showVisibleReveals,{passive:true});
+addEventListener('resize',showVisibleReveals);
+new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{
+  if(n.nodeType===1){observeReveals(n);showVisibleReveals();}
+}))).observe(document.body,{childList:true,subtree:true});
+addEventListener('error',forceShowAll);
 
 addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;$('#progress').style.transform=`scaleX(${max>0?scrollY/max:0})`},{passive:true});
 $('#burger').addEventListener('click',()=>$('#nav').classList.toggle('nav-open'));$$('.navlinks a').forEach(a=>a.addEventListener('click',()=>$('#nav').classList.remove('nav-open')));
@@ -155,7 +164,8 @@ $('#serviceChoices').innerHTML=keys.map(k=>`<button type="button" data-service="
 function renderCalc(){const s=services[selected];units=Math.max(s.min,Math.min(s.max,units));$('#units').min=s.min;$('#units').max=s.max;$('#units').value=units;$('#unitLabel').textContent=s.label;$('#unitValue').textContent=units+' '+s.unit;$('#included').textContent=s.included;total=s.price*units;$('#total').textContent=money(total);$('#estimate').textContent=money(total);$('#breakdown').innerHTML=`<div><span>${s.name}</span><b>${units} × ${money(s.price)}</b></div><div><span>Количество</span><b>${units} ${s.unit}</b></div><div><span>Итого</span><b>${money(total)}</b></div>`;$$('[data-service]').forEach(b=>b.classList.toggle('active',b.dataset.service===selected));$('#bookingService').value=selected}
 $$('[data-service]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.service;units=services[selected].value;renderCalc()}));$$('[data-pick]').forEach(a=>a.addEventListener('click',()=>{selected=a.dataset.pick;units=services[selected].value;renderCalc()}));$('#units').addEventListener('input',e=>{units=+e.target.value;renderCalc()});$('#bookingService').addEventListener('change',e=>{selected=e.target.value;units=services[selected].value;renderCalc()});renderCalc();
 const gearData=[['Запись','Вокальный микрофон на стойке','Студийный микрофон для записи вокала и инструментов. Для чистого и детального исходника.'],['Запись','Акустическая обработка','Панели и басовые ловушки помогают контролировать отражения комнаты.'],['Звук','Студийные мониторы','Ближнее поле для точного сведения и контроля баланса.'],['Звук','Микшерный пульт','Многоканальный пульт с мониторингом и настройкой сигнала.'],['Свет','Сценический свет','LED-прожекторы, заливка и динамические световые эффекты.'],['Пульт','Рабочее место звукорежиссёра','Компьютерное рабочее место для записи, правок и сведения.']];$('#gear').innerHTML=gearData.map((g,i)=>`<div class="gear-item reveal" style="--delay:${(i%5)*100}ms"><span class="category mono">${g[0]}</span><h3>${g[1]}</h3><span class="mono">+</span><p>${g[2]}</p></div>`).join('');$$('.gear-item').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('open')));
-/* ===== AUDIO ENGINE ===== */
+
+/* AUDIO ENGINE */
 const AE=(()=>{
 let ctx,bus,rawG,mixG,hissG,master,an,nb,tmr,step=0,nt=0,P=null,mode='mix',playing=false,td;
 const f=(r,s)=>r*Math.pow(2,s/12);
@@ -226,7 +236,6 @@ $('#play').onclick=()=>{if(AE.playing){AE.stop();icon(false);$('#scopeTime').tex
 $$('#ab button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;$$('#ab button').forEach(x=>x.classList.toggle('act',x===b));$('#ab').classList.toggle('raw',m==='raw');AE.setMode(m);$('#scopeLab').textContent=m==='raw'?'СЫРОЙ ИСХОДНИК':'ГОТОВЫЙ ТРЕК';info()});
 info();
 
-/* scope */
 const sc=$('#scope'),sx=sc.getContext('2d'),hist=new Array(150).fill(0);
 function scopeDraw(){
   const d=Math.min(devicePixelRatio||1,2),w=sc.clientWidth,h=sc.clientHeight;
