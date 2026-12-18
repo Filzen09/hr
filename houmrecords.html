@@ -110,7 +110,8 @@ footer{padding:52px 0 65px;border-top:1px solid var(--line);color:var(--mut)}.fo
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-box"><div style="font-size:2.4rem;color:var(--gold)">✓</div><h3>Заявка принята</h3><p class="hint">Администратор свяжется с вами для подтверждения времени.</p><div class="summary" id="summary"></div><button class="btn secondary" id="copy" style="width:100%;margin-bottom:9px">Скопировать заявку</button><button class="btn primary" id="close" style="width:100%">Отлично</button></div></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-/* Reveal observer — надёжно, в т.ч. для динамических узлов */
+
+/* Reveal observer — надёжно на всех устройствах */
 const revealIO=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
     if(entry.isIntersecting){
@@ -118,15 +119,31 @@ const revealIO=new IntersectionObserver(entries=>{
       revealIO.unobserve(entry.target);
     }
   });
-},{threshold:.08,rootMargin:'0px 0px -6% 0px'});
+},{threshold:0.01,rootMargin:'0px 0px 0px 0px'});
+
 function observeReveals(root=document){
   if(root.nodeType!==1)return;
   if(root.matches('.reveal')&&!root.classList.contains('visible'))revealIO.observe(root);
   root.querySelectorAll('.reveal:not(.visible)').forEach(el=>revealIO.observe(el));
 }
+
+/* Страховка: показать всё, что уже в зоне видимости */
+function showVisibleReveals(){
+  const vh=window.innerHeight||document.documentElement.clientHeight;
+  $$('.reveal:not(.visible)').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.top<vh && r.bottom>0){el.classList.add('visible');revealIO.unobserve(el);}
+  });
+}
+
 observeReveals();
-new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)observeReveals(n)}))).observe(document.body,{childList:true,subtree:true});
-/* страховка: если что-то упало — показать всё */
+showVisibleReveals();
+window.addEventListener('load',showVisibleReveals);
+document.addEventListener('scroll',showVisibleReveals,{passive:true});
+window.addEventListener('resize',showVisibleReveals);
+
+new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1){observeReveals(n);showVisibleReveals();}}))).observe(document.body,{childList:true,subtree:true});
+
 window.addEventListener('error',()=>{try{$$('.reveal').forEach(e=>e.classList.add('visible'))}catch(_){}});
 
 addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;$('#progress').style.transform=`scaleX(${max>0?scrollY/max:0})`},{passive:true});
